@@ -1,0 +1,22 @@
+{{ define "main" }}
+<div class="hoja ancha">
+<h1>{{ .Title }}</h1>
+{{- if eq .Data.Plural "temas" }}
+<div class="indice-temas">
+{{- $todos := .Pages }}
+{{- range $todos.ByTitle }}{{ if not .Params.padre }}{{ $ps := partial "entradas-de.html" . }}{{ if $ps }}{{ $t := . }}
+<section>
+  {{- if site.Params.funciones.pinturas }}{{ with .Params.imagen }}{{ with partial "busca-foto.html" (dict "pagina" $t "nombre" .) }}{{ $m := .Fill "800x450 webp q80" }}<a href="{{ $t.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $m.RelPermalink }}" width="800" height="450" alt="" loading="lazy"></a>{{ end }}{{ end }}{{ end }}
+  <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+  {{- $h := slice }}{{ range where $todos "Params.padre" (path.Base .Path) }}{{ if .Pages }}{{ $h = $h | append . }}{{ end }}{{ end }}
+  {{- with $h }}<p class="subtemas">{{ range . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ end }}</p>{{ end }}
+  <ul>{{ range first 5 $ps }}<li><a href="{{ .RelPermalink }}">{{ partial "titulo.html" . }}</a> <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006" }}</time></li>{{ end }}</ul>
+</section>
+{{- end }}{{ end }}{{ end }}
+</div>
+{{- with site.GetPage "/tags" }}<p><a href="{{ .RelPermalink }}">Ver también las etiquetas</a></p>{{ end }}
+{{- else }}
+<ul class="etiquetas">{{ range .Data.Terms.Alphabetical }}<li><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a> {{ .Count }}</li>{{ end }}</ul>
+{{- end }}
+</div>
+{{ end }}

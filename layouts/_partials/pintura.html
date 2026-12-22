@@ -1,0 +1,5 @@
+{{- /* La imagen de una entrada: la suya, o la de su tema si todavía no tiene. Devuelve foto y texto alternativo */ -}}
+{{- $r := false -}}{{- $n := or .Params.imagen "" -}}{{- $p := . -}}
+{{- if not $n }}{{ range first 1 (.Params.temas | default slice) }}{{ with site.GetPage (printf "/temas/%s" .) }}{{ $n = or .Params.imagen "" }}{{ end }}{{ end }}{{ end -}}
+{{- with $n }}{{ with partial "busca-foto.html" (dict "pagina" $p "nombre" .) }}{{ $r = dict "foto" . "alt" (or $p.Params.imagen_alt (index hugo.Data.pinturas (path.Base $n)) "") }}{{ end }}{{ end -}}
+{{- return $r -}}

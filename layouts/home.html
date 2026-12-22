@@ -1,0 +1,53 @@
+{{ define "main" }}
+{{- $f := site.Params.funciones -}}{{- $todas := (where site.RegularPages "Section" "entradas").ByDate.Reverse -}}
+{{- if $f.rumbo }}{{ $ps := slice }}
+{{- range $todas }}{{ $b := .File.ContentBaseName }}{{ $e := . }}
+{{- with index hugo.Data.frases $b }}
+  {{- $ps = $ps | append (dict "t" (partial "titulo.html" $e) "u" $e.RelPermalink "f" ($e.Date.Format "2006-01-02") "l" (partial "fecha.html" $e.Date) "q" . "r" (or $e.Params.ruptura false)) }}{{ end }}{{ end }}
+{{- $n := len $ps }}{{ if $n }}{{ $c := site.Params.cielo }}
+<section class="rumbo" aria-label="Frases del diario">
+  {{- with resources.Get "pinturas/cielo.webp" }}{{ $c := .Resize "1100x webp q80" }}
+  <img class="cielo" src="{{ .RelPermalink }}" srcset="{{ $c.RelPermalink }} 1100w, {{ .RelPermalink }} {{ .Width }}w" sizes="(max-width: 700px) 1500px, 100vw" width="{{ .Width }}" height="{{ .Height }}" alt="" fetchpriority="high">{{ end }}
+  <canvas aria-hidden="true"></canvas>
+  <div class="paso">
+    <p class="frase" aria-live="polite"><a href="{{ (site.GetPage "/entradas").RelPermalink }}">{{ $c.titulo }}</a></p>
+    <p class="de"><span data-bajada>{{ $c.bajada }}</span><span data-entrada hidden>De la entrada <a href="#">una</a>, <time></time></span></p>
+    <p class="mandos" hidden><button type="button" data-paso="-1">Anterior</button><button type="button" data-paso="1">Siguiente</button><button type="button" data-viaje aria-pressed="false">Detener el viaje</button></p>
+  </div>
+  <ol class="datos-rumbo" hidden><li data-q="{{ $c.titulo }}" data-l=""><a href="{{ (site.GetPage "/entradas").RelPermalink }}"></a></li>{{ range $ps }}<li data-f="{{ .f }}" data-l="{{ .l }}" data-r="{{ .r }}" data-q="{{ .q }}"><a href="{{ .u }}">{{ .t }}</a></li>{{ end }}</ol>
+</section>
+{{- end }}{{ end }}
+<h1 class="lema">{{ site.Params.description }}</h1>
+<div class="portada">
+  <section aria-labelledby="ultimas">
+    <h2 id="ultimas">Lo último</h2>
+    {{- /* una entrada ampliada vuelve a subir */}}{{ $o := slice }}{{ range $todas }}{{ $k := .Date }}{{ range partial "adiciones.html" . }}{{ if gt .f $k }}{{ $k = .f }}{{ end }}{{ end }}{{ $o = $o | append (dict "k" $k.Unix "d" .Date.Unix "p" .) }}{{ end }}
+    {{- $l := slice }}{{ range first 6 (sort (sort $o "d" "desc") "k" "desc") }}{{ $l = $l | append .p }}{{ end }}
+    {{ partial "lista.html" $l }}
+    <p><a class="seguir" href="{{ (site.GetPage "/entradas").RelPermalink }}">Ver todas las entradas</a></p>
+  </section>
+  <aside>
+    {{- if $f.un_dia_como_hoy }}<section class="hoy" hidden data-hoy><h2>Un día como hoy</h2><ul></ul></section>{{ end }}
+    <section><h2>Temas</h2>{{ partial "capitulos.html" . }}</section>
+  </aside>
+</div>
+{{- if and $f.frase_del_dia hugo.Data.citas }}
+<section class="cita-dia" data-dia aria-labelledby="t-dia">
+  {{- with resources.Get "pinturas/galaxia.webp" }}{{ $c := .Resize "1400x webp q80" }}
+  <img src="{{ .RelPermalink }}" srcset="{{ $c.RelPermalink }} 1400w, {{ .RelPermalink }} {{ .Width }}w" sizes="(max-width: 700px) 1100px, 100vw" width="{{ .Width }}" height="{{ .Height }}" alt="" loading="lazy">{{ end }}
+  <div class="compendio">
+    <h2 id="t-dia">Frase del día</h2>
+    <div class="hojas">
+    {{- range first 3 hugo.Data.citas }}
+      <figure class="papel"><div class="vert" lang="ja"><p>{{ .ja }}</p></div>
+        <blockquote><p class="es">{{ .es }}</p><p class="en" lang="en">{{ .en }}</p></blockquote>
+        <figcaption><span class="idea"{{ if not .idea }} hidden{{ end }}>Una idea de</span> <strong>{{ .a }}</strong><cite>{{ .o }}</cite></figcaption>
+        <span class="sello" lang="ja" aria-hidden="true">覚書</span></figure>{{ end }}
+    </div>
+    <p class="hoy-es"><time></time><span data-cuenta></span></p>
+    <button type="button" class="pasa">Pasar a la otra hoja de hoy</button>
+  </div>
+  <script type="application/json">{{ hugo.Data.citas | jsonify | safeJS }}</script>
+</section>
+{{- end }}
+{{ end }}

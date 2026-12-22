@@ -1,0 +1,53 @@
+{{ define "main" }}
+{{- $f := site.Params.funciones }}{{ $entrada := eq .Section "entradas" -}}
+{{- if and $entrada $f.pinturas (not .Params.sin_pintura) }}{{ with partial "pintura.html" . }}{{ $c := .foto.Resize "900x webp q80" }}
+<img class="banda" src="{{ .foto.RelPermalink }}" srcset="{{ $c.RelPermalink }} 900w, {{ .foto.RelPermalink }} {{ .foto.Width }}w" sizes="100vw" width="{{ .foto.Width }}" height="{{ .foto.Height }}" alt="{{ .alt }}">{{ end }}{{ end }}
+<article class="hoja entrada">
+  <header>
+    <h1>{{ partial "titulo.html" . }}</h1>
+    {{- if $entrada }}
+    <p class="datos"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "fecha.html" .Date }}</time>
+    {{- partial "temas-de.html" . }}
+    {{- if and $f.tiempo_lectura (not .Params.cifrado) }}<span>{{ .ReadingTime }} min de lectura</span>{{ end }}
+    {{- if .Draft }}<span class="borrador">Borrador</span>{{ end }}
+    {{- if and $f.escuchar (not .Params.cifrado) }}<button type="button" data-escuchar hidden>Escuchar</button>{{ end }}</p>
+    {{- end }}
+    {{- with .Params.resumen }}<p class="resumen">{{ . }}</p>{{ end }}
+  </header>
+  {{- if and $f.indice (gt (len (findRE `<h2` .Content)) 3) }}
+  <details class="contenido"><summary>En esta entrada</summary>{{ .TableOfContents }}</details>
+  {{- end }}
+  {{- with .Params.continua }}{{ with site.GetPage (printf "/entradas/%s" .) }}<p class="miga">Continúa <a href="{{ .RelPermalink }}">{{ partial "titulo.html" . }}</a>, del {{ partial "fecha.html" .Date }}</p>{{ end }}{{ end }}
+  {{- with .Params.cifrado }}
+  <div data-candado="{{ . }}">
+    <noscript><p>Esta entrada necesita JavaScript para abrirse.</p></noscript>
+    <form class="escribir" hidden>
+      <p>Esta entrada está cifrada. Se abre con la clave que te compartieron.</p>
+      <label>Clave <input id="c-clave" name="clave" type="password" autocomplete="current-password" required></label>
+      <label class="suelta"><input type="checkbox" name="recordar"> Recordarla en este aparato</label>
+      <p class="acciones"><button type="submit">Abrir</button></p>
+      <p role="status" class="cuenta"></p>
+    </form>
+    <div class="cuerpo" data-cuerpo hidden></div>
+  </div>
+  {{- else }}
+  <div class="cuerpo" data-cuerpo>{{ partial "cuerpo.html" . }}</div>{{ end }}
+  {{- if $entrada }}
+  {{- $clave := .File.ContentBaseName }}{{ $ruta := .File.Path }}
+  {{- with where site.RegularPages "Params.continua" $clave }}<section class="sigue"><h2>Sigue en</h2><ul>{{ range .ByDate }}<li><a href="{{ .RelPermalink }}">{{ partial "titulo.html" . }}</a>, {{ partial "fecha.html" .Date }}</li>{{ end }}</ul></section>{{ end }}
+  {{- with .GetTerms "tags" }}<p class="tags">{{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.Title }}</a>{{ end }}</p>{{ end }}
+  {{- if $f.enlaces_entrantes }}{{ $t := lower .Title }}{{ $b := .File.ContentBaseName }}{{ $yo := . }}{{ $e := slice }}
+    {{- range where site.RegularPages "Section" "entradas" }}{{ if ne . $yo }}{{ $c := lower .RawContent }}{{ if or (in $c (printf "[[%s" $t)) (in $c (printf "[[%s" $b)) (in $c (printf "(%s" $b)) }}{{ $e = $e | append . }}{{ end }}{{ end }}{{ end }}
+    {{- with $e }}<section class="entrantes"><h2>Desde otras entradas</h2><ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ partial "titulo.html" . }}</a></li>{{ end }}</ul></section>{{ end }}{{ end }}
+  {{- if not .Params.cifrado }}{{ with site.GetPage "/escribir" }}<p class="ampliar"><a href="{{ .RelPermalink }}#ampliar" data-ampliar="{{ $ruta }}" rel="nofollow">Ampliar esta entrada</a></p>{{ end }}{{ end }}
+  {{- if $f.vecinas }}
+  <nav class="vecinas" aria-label="Otras entradas">
+    {{- with .PrevInSection }}<a rel="prev" href="{{ .RelPermalink }}"><small>Antes, {{ partial "fecha.html" .Date }}</small>{{ partial "titulo.html" . }}</a>{{ end }}
+    {{- with .NextInSection }}<a rel="next" href="{{ .RelPermalink }}"><small>Después, {{ partial "fecha.html" .Date }}</small>{{ partial "titulo.html" . }}</a>{{ end }}
+  </nav>{{ end }}
+  {{- if and $f.comentarios site.Params.giscus.repo }}
+  <section class="comentarios"><h2>Comentarios</h2><script src="https://giscus.app/client.js" data-repo="{{ site.Params.giscus.repo }}" data-repo-id="{{ site.Params.giscus.repoId }}" data-category="{{ site.Params.giscus.category }}" data-category-id="{{ site.Params.giscus.categoryId }}" data-mapping="pathname" data-theme="preferred_color_scheme" data-lang="es" data-loading="lazy" crossorigin="anonymous" async></script></section>
+  {{- end }}
+  {{- end }}
+</article>
+{{ end }}

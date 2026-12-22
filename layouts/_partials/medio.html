@@ -1,0 +1,28 @@
+{{- /* Una sola escritura para todo: ![texto](archivo o enlace "pie") */ -}}
+{{- $u := .destino -}}{{- $alt := .alt -}}{{- $pie := .pie -}}{{- $pag := .pagina -}}
+{{- $ext := lower (path.Ext (index (split $u "?") 0)) -}}
+{{- $yt := findRESubmatch `(?:youtu\.be/|youtube\.com/(?:watch\?v=|shorts/|embed/|live/))([\w-]{11})` $u -}}
+{{- if $yt -}}
+  {{- $id := index (index $yt 0) 1 -}}
+<figure class="medio video"><a class="yt" href="https://www.youtube.com/watch?v={{ $id }}" data-yt="{{ $id }}"><span>{{ or $alt "Ver el video" }}</span></a>{{ with $pie }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+{{- else -}}
+  {{- $src := $u -}}{{- $r := false -}}
+  {{- if not (strings.HasPrefix $u "http") -}}
+    {{- $r = partial "busca-foto.html" (dict "pagina" $pag "nombre" $u) -}}
+    {{- if $r }}{{ $src = $r.RelPermalink }}{{ else }}{{ warnf "No encuentro «%s», que se usa en %s. Súbelo a assets/fotos." $u $pag.File.Path }}{{ end -}}
+  {{- end -}}
+  {{- if in (slice ".mp4" ".webm" ".mov") $ext -}}
+<figure class="medio video"><video controls preload="metadata" playsinline src="{{ $src }}" aria-label="{{ $alt }}"></video>{{ with or $pie $alt }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+  {{- else if in (slice ".mp3" ".m4a" ".ogg" ".wav") $ext -}}
+<figure class="medio audio">{{ with or $pie $alt }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}<audio controls preload="none" src="{{ $src }}" aria-label="{{ $alt }}"></audio></figure>
+  {{- else if and $r (in (slice ".jpg" ".jpeg" ".png" ".webp") $ext) -}}
+    {{- $i := images.AutoOrient | $r.Filter -}}
+    {{- $g := $i }}{{ if gt $i.Width 1600 }}{{ $g = $i.Resize "1600x webp q82" }}{{ end -}}
+    {{- $m := $g }}{{ if gt $i.Width 800 }}{{ $m = $i.Resize "800x webp q80" }}{{ end -}}
+{{- if .junta -}}<a href="{{ $g.RelPermalink }}" data-foto><img src="{{ $m.RelPermalink }}" srcset="{{ $m.RelPermalink }} {{ $m.Width }}w, {{ $g.RelPermalink }} {{ $g.Width }}w" sizes="(min-width: 760px) 700px, 100vw" width="{{ $g.Width }}" height="{{ $g.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>{{- else -}}
+<figure class="medio foto"><a href="{{ $g.RelPermalink }}" data-foto><img src="{{ $m.RelPermalink }}" srcset="{{ $m.RelPermalink }} {{ $m.Width }}w, {{ $g.RelPermalink }} {{ $g.Width }}w" sizes="(min-width: 760px) 700px, 100vw" width="{{ $g.Width }}" height="{{ $g.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async"></a>{{ with $pie }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+    {{- end }}
+  {{- else -}}
+<figure class="medio foto"><img src="{{ $src }}" alt="{{ $alt }}" loading="lazy">{{ with $pie }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+  {{- end -}}
+{{- end -}}

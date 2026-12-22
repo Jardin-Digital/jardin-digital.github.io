@@ -1,0 +1,6 @@
+{{- $u := .Destination -}}{{- $h := $u -}}
+{{- if not (or (strings.HasPrefix $u "http") (strings.HasPrefix $u "#") (strings.HasPrefix $u "mailto:")) -}}
+  {{- with .Page.GetPage (strings.TrimSuffix ".md" $u) }}{{ $h = .RelPermalink }}{{ end -}}
+{{- end -}}
+<a href="{{ $h | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* sin salto */ -}}

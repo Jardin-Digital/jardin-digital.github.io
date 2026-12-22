@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────────────────
+#  Configuración del jardín. Todo lo que puedes prender o
+#  apagar está en [params.funciones]: true = prendido.
+# ─────────────────────────────────────────────────────────
+baseURL = "https://jardin-digital.github.io/"
+title = "Hypomnemata AFHA"
+locale = "es-CO"
+defaultContentLanguage = "es"
+timeZone = "America/Bogota"
+enableRobotsTXT = true
+
+[pagination]
+  pagerSize = 500
+
+# El nombre del archivo manda: 2026-12-22-el-gallo.md queda con esa fecha
+# y en la dirección /entradas/el-gallo/. No hace falta repetirla adentro.
+[frontmatter]
+  date = [":filename", "date"]
+
+[permalinks.page]
+  entradas = "/entradas/:slugorcontentbasename/"
+
+[taxonomies]
+  tema = "temas"
+  tag = "tags"
+
+[outputs]
+  home = ["html", "rss", "json"]
+  term = ["html", "rss"]
+  taxonomy = ["html"]
+
+[services.rss]
+  limit = 40
+
+[params]
+  autor = "Felipe Hurtado"
+  description = "Memoria. Lo que rescato de mi diario."
+  repositorio = "Jardin-Digital/jardin-digital.github.io"  # al publicar se ajusta solo
+  rama = "main"
+
+# El título grande sobre el cielo, y lo que dice debajo.
+[params.cielo]
+  titulo = "Diario de viaje"
+  bajada = "Hypomnemata, en griego: notas para no olvidar."
+
+[params.funciones]
+  frase_del_dia = true    # franja de abajo, con las frases de data/citas.yaml
+  rumbo          = true   # banner con el instrumento (frases en data/frases.yaml)
+  pinturas       = true   # la pintura de cada texto en listas y entradas
+  buscador       = true   # busca sin importar tildes
+  ajustes        = true   # botón «Aa»: tema, tamaño, letra, espacio, contraste
+  un_dia_como_hoy = true  # en portada, lo escrito este mismo día en otros años
+  al_azar        = true   # enlace «Abrir una al azar»
+  escuchar       = true   # el navegador lee la entrada en voz alta
+  indice         = true   # índice cuando una entrada tiene 4 o más subtítulos
+  ampliar_fotos  = true   # clic en una foto para verla grande
+  enlaces_entrantes = true # «Desde otras entradas», para los [[enlaces]] de Obsidian
+  vecinas        = true   # anterior y siguiente al final
+  tiempo_lectura = true
+  comentarios    = false  # necesita llenar [params.giscus]
+  estadisticas   = ""     # código de GoatCounter, sin cookies
+
+[params.giscus]
+  repo = ""
+  repoId = ""
+  category = ""
+  categoryId = ""
+
+[[menus.main]]
+  name = "Entradas"
+  pageRef = "/entradas"
+  weight = 1
+[[menus.main]]
+  name = "Temas"
+  pageRef = "/temas"
+  weight = 2
+[[menus.main]]
+  name = "Línea de tiempo"
+  pageRef = "/linea-de-tiempo"
+  weight = 3
+[[menus.main]]
+  name = "Sobre este diario"
+  pageRef = "/entradas/2025-03-15-sobre-este-diario"
+  weight = 4
+
+[markup.goldmark.renderer]
+  unsafe = true
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3

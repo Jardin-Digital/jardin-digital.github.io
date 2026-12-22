@@ -1,0 +1,9 @@
+---
+title: "En un sueño"
+date: 2026-08-14
+temas: [padre]
+tags: [sueños]
+imagen: "sueno.webp"
+draft: false
+cifrado: "eyJ2dWVsdGFzIjoxMDAwMDAwLCJzYWwiOiJRazgrN0hGQU9LKytFb3NCTkpta1RnPT0iLCJpdiI6IlBaL2l4UzN3cWdNQmp1bTYiLCJkYXRvIjoiTTJvYjJjUDBrTG1CaUQyQjZLK3hPdWZJY1ZLOHZFYVZTb1pEYlh1UjMrTzZ3bC9TWmx4VnNJUUxiU2k1bXhiZ3NqSmM4cDBEaUlLRjhXczlMYkxIM1p4eDRodFJKclRiajU2ZTBXUDlZallaTTdvaGdlejY2dFJMWkdvUDBZODNUVmg4MW13UUpCT0VQRWJCaTdmZGZhcGEzVFJSb1BCYTU2c1VUb2hFNThXelV2WEpVRVZ2SHJNLzB1TzNaZFZhN3RDMWllM3diVnExTkNDVzNXbjFLNlVPc1p4bHRkMjhkRGJkd2s2R0w1b3FRZzBNQTlVdnFzNmljbnc9In0="
+---

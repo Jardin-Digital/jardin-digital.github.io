@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+{{- $f := site.Params.funciones -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Params.cielo.titulo }}. {{ site.Title }}{{ else }}{{ partial "titulo.html" . }} | {{ site.Title }}{{ end }}</title>
+{{- $d := or .Params.resumen .Params.description }}{{ if and (not $d) .IsPage }}{{ $d = .Plain | truncate 155 }}{{ end }}
+<meta name="description" content="{{ or $d site.Params.description }}">
+{{- if .Params.sin_buscadores }}<meta name="robots" content="noindex, nofollow">{{ end }}
+<meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ partial "titulo.html" . }}{{ end }}">
+<meta property="og:description" content="{{ or $d site.Params.description }}">
+<meta property="og:type" content="{{ if eq .Section "entradas" }}article{{ else }}website{{ end }}">
+<meta property="og:locale" content="es_CO">
+{{- if eq .Section "entradas" }}{{ if .IsPage }}{{ with partial "pintura.html" . }}{{ $o := .foto.Fill "1200x630 jpg q82" }}<meta property="og:image" content="{{ $o.Permalink }}">{{ end }}{{ end }}{{ end }}
+<meta name="color-scheme" content="light dark">
+<script>
+try{const a=JSON.parse(localStorage.getItem('jardin-ajustes')||'{}');for(const k in a)document.documentElement.dataset[k]=a[k]}catch(e){}
+document.documentElement.classList.add('js')
+</script>
+<link rel="preload" href="{{ "letras/alegreya-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- $css := resources.Get "css/jardin.css" | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<link rel="icon" href="{{ "icono.svg" | relURL }}" type="image/svg+xml">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
+{{- range site.Home.OutputFormats }}{{ if eq .Name "json" }}<link id="indice" rel="alternate" type="application/json" href="{{ .RelPermalink }}">{{ end }}{{ end }}
+</head>
+<body{{ if eq .Kind "term" }} class="tema"{{ end }}>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cabeza">
+  <a class="nombre" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+  <nav aria-label="Principal">
+    <ul>
+    {{- $p := . }}
+    {{- range site.Menus.main }}
+      {{- if .Page }}
+      <li><a href="{{ .Page.RelPermalink }}"{{ if or (eq $p .Page) (and (eq $p.Section "temas") (eq .Page.Section "temas")) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+      {{- end }}
+    {{- end }}
+    {{- if $f.buscador }}{{ with site.GetPage "/buscar" }}<li><a href="{{ .RelPermalink }}" data-buscar{{ if eq $p . }} aria-current="page"{{ end }}>Buscar</a></li>{{ end }}{{ end }}
+    </ul>
+  </nav>
+  {{- if $f.ajustes }}
+  <details class="ajustes">
+    <summary aria-label="Ajustes de lectura" title="Ajustes de lectura">Aa</summary>
+    <form class="panel">
+      <fieldset><legend>Luz</legend>
+        <label><input type="radio" name="luz" value="" checked>Automática</label>
+        <label><input type="radio" name="luz" value="clara">Clara</label>
+        <label><input type="radio" name="luz" value="oscura">Oscura</label></fieldset>
+      <fieldset><legend>Tamaño</legend>
+        <label><input type="radio" name="talla" value="" checked>Normal</label>
+        <label><input type="radio" name="talla" value="grande">Grande</label>
+        <label><input type="radio" name="talla" value="enorme">Muy grande</label></fieldset>
+      <fieldset><legend>Letra</legend>
+        <label><input type="radio" name="letra" value="" checked>Con remates</label>
+        <label><input type="radio" name="letra" value="palo">Sin remates</label></fieldset>
+      <fieldset><legend>Espacio entre letras y líneas</legend>
+        <label><input type="radio" name="aire" value="" checked>Normal</label>
+        <label><input type="radio" name="aire" value="amplio">Amplio</label></fieldset>
+      <fieldset><legend>Contraste</legend>
+        <label><input type="radio" name="contraste" value="" checked>Normal</label>
+        <label><input type="radio" name="contraste" value="alto">Alto</label></fieldset>
+      <button type="reset">Volver a lo normal</button>
+    </form>
+  </details>
+  {{- end }}
+</header>
+<main id="contenido" tabindex="-1">
+{{ block "main" . }}{{ end }}
+</main>
+<footer class="pie">
+  <p>{{ site.Title }}, de {{ site.Params.autor }}. Amagá, Antioquia.</p>
+  <ul>
+    {{- if $f.al_azar }}<li><a href="{{ (site.GetPage "/entradas").RelPermalink }}" data-azar>Abrir una al azar</a></li>{{ end }}
+    {{- with site.Home.OutputFormats.Get "rss" }}<li><a href="{{ .RelPermalink }}">Suscribirse por RSS</a></li>{{ end }}
+    {{- with site.GetPage "/familia" }}<li><a href="{{ .RelPermalink }}" rel="nofollow">Para la familia</a></li>{{ end }}
+    {{- with site.GetPage "/escribir" }}<li><a href="{{ .RelPermalink }}" rel="nofollow">Escribir</a></li>{{ end }}
+  </ul>
+</footer>
+{{- $js := resources.Get "js/jardin.js" | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{- $mas := dict "familia" (slice "caja" "familia") "linea" (slice "caja" "linea-familia") "pintar" (slice "pintar") "escribir" (slice "caja") "candado" (slice "caja" "candado") }}
+{{- range index $mas (cond (isset .Params "cifrado") "candado" (or .Layout "")) }}{{ $x := resources.Get (printf "js/%s.js" .) | fingerprint }}
+<script src="{{ $x.RelPermalink }}" defer></script>{{ end }}
+{{- with $f.estadisticas }}<script data-goatcounter="https://{{ . }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>{{ end }}
+</body>
+</html>

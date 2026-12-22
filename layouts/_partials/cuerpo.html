@@ -1,0 +1,12 @@
+{{- /* Convierte [[enlaces]] y ![[fotos]] de Obsidian */ -}}
+{{- $c := .Content -}}{{- $p := . -}}
+{{- range findRESubmatch `(?:<p>)?!\[\[([^\]|]+)(?:\|([^\]]*))?\]\](?:</p>)?` $c -}}
+  {{- $c = replace $c (index . 0) (partial "medio.html" (dict "destino" (index . 1) "alt" (or (index . 2) "") "pie" "" "pagina" $p)) 1 -}}
+{{- end -}}
+{{- range findRESubmatch `\[\[([^\]|]+)(?:\|([^\]]*))?\]\]` $c -}}
+  {{- $n := index . 1 | htmlUnescape -}}{{- $t := or (index . 2) (index . 1) -}}{{- $h := false -}}
+  {{- range site.RegularPages }}{{ if or (eq (lower .Title) (lower $n)) (eq .File.ContentBaseName $n) }}{{ $h = . }}{{ end }}{{ end -}}
+  {{- if $h }}{{ $c = replace $c (index . 0) (printf `<a href="%s">%s</a>` $h.RelPermalink $t) 1 }}
+  {{- else }}{{ $c = replace $c (index . 0) (printf `<span class="pendiente" title="Todavía no hay una entrada con este nombre">%s</span>` $t) 1 }}{{ end -}}
+{{- end -}}
+{{- return ($c | safeHTML) -}}

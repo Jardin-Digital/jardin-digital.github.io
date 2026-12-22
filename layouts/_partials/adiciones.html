@@ -1,0 +1,9 @@
+{{- /* Los añadidos con fecha de una entrada: > [!adicion] 22 de diciembre de 2026 */ -}}
+{{- $r := slice -}}{{- $ms := dict "enero" 1 "febrero" 2 "marzo" 3 "abril" 4 "mayo" 5 "junio" 6 "julio" 7 "agosto" 8 "septiembre" 9 "octubre" 10 "noviembre" 11 "diciembre" 12 -}}
+{{- range $a := findRESubmatch `(?m)^> ?\[!adicion\][-+]? *(\d{1,2}) de (\p{L}+) de (\d{4})[^\n]*\n((?:>[^\n]*\n?)*)` .RawContent -}}
+  {{- with index $ms (lower (index $a 2)) -}}
+    {{- $f := time.AsTime (printf "%s-%02d-%02d" (index $a 3) . (int (strings.TrimLeft "0" (index $a 1)))) -}}
+    {{- $r = $r | append (dict "f" $f "x" (replaceRE `(?m)^> ?` "" (index $a 4) | markdownify | plainify | htmlUnescape | truncate 190)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $r -}}

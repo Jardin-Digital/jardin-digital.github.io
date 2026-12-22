@@ -1,0 +1,12 @@
+{{ define "main" }}
+<div class="hoja">
+  <h1>{{ .Title }}</h1>
+  <form class="buscador" role="search" data-buscador>
+    <label for="q">Una palabra, un nombre, un tema. Las tildes no importan.</label>
+    <input id="q" name="q" type="search" autocomplete="off" spellcheck="false">
+  </form>
+  <p role="status" class="cuenta"></p>
+  <ol class="lista resultados"></ol>
+  <noscript><p>El buscador necesita JavaScript. Mientras tanto puedes ir a <a href="{{ (site.GetPage "/entradas").RelPermalink }}">todas las entradas</a>.</p></noscript>
+</div>
+{{ end }}

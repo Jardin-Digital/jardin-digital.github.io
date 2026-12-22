@@ -1,0 +1,6 @@
+# El título grande está en hugo.toml, en [params.cielo]. Con «Siguiente», el banner muestra solo las entradas que estén en esta lista, y nada más.
+# A la izquierda, el nombre del archivo sin .md. A la derecha, la frase.
+# El fondo es siempre el mismo cielo: assets/pinturas/cielo.webp.
+2026-03-14-puerta-de-cristal: "Construir un lugar al que pueda volver"
+2025-03-15-sobre-este-diario: "Si uno hace esto, es porque quiere permanencia"
+2025-01-01-lista-de-canon: "Leo un poco y me deja pensando"

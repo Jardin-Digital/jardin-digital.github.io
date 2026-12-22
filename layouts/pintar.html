@@ -1,0 +1,11 @@
+{{ define "main" }}
+{{- $o := slice (resources.Get "js/pincel.js") (resources.Get "js/pincel-obrero.js") | resources.Concat "js/pincel-completo.js" | fingerprint }}
+<div class="hoja" data-pintar data-obrero="{{ $o.RelPermalink }}">
+  <h1>{{ .Title }}</h1>
+  <p class="resumen">Elige una foto relacionada con lo que escribiste. Sale una pintura con el estilo del jardín. La foto no se envía a ninguna parte.</p>
+  <p class="acciones"><label class="boton">Elegir foto <input id="p-foto" type="file" accept="image/*"></label> <button type="button" data-otra hidden>Pintarla otra vez, distinta</button> <a class="boton" data-baja hidden>Descargar la pintura</a></p>
+  <p role="status" class="cuenta"></p>
+  <progress max="1" value="0" hidden aria-label="Avance de la pintura"></progress>
+  <canvas hidden></canvas>
+</div>
+{{ end }}

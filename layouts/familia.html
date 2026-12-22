@@ -1,0 +1,56 @@
+{{ define "main" }}
+<div class="hoja familia" data-familia data-caja="familia/caja.json" data-repo="{{ site.Params.repositorio }}" data-rama="{{ site.Params.rama }}">
+  <h1>{{ .Title }}</h1>
+  <noscript><p>Esta página necesita JavaScript para abrir lo que está cifrado.</p></noscript>
+
+  <form class="escribir" data-puerta hidden>
+    <p class="resumen">Lo que hay aquí está cifrado. Se abre con la clave que te compartieron.</p>
+    <label>Clave <input id="f-clave" type="password" autocomplete="current-password" required></label>
+    <label class="suelta"><input type="checkbox" id="f-ver"> Mostrar la clave</label>
+    <label class="suelta"><input type="checkbox" id="f-recordar"> Recordarla en este aparato</label>
+    <p class="acciones"><button type="submit">Abrir</button></p>
+    <p role="status" class="cuenta"></p>
+  </form>
+
+  <div data-vacia hidden>
+    <p class="resumen">Todavía no hay nada guardado aquí.</p>
+    <button type="button" data-preparar>Preparar la caja con clave</button>
+  </div>
+
+  <form class="escribir" data-montaje hidden>
+    <h2>Preparar la caja</h2>
+    <p>Todo pasa en este navegador. Las claves no se envían a ninguna parte y nadie puede recuperarlas: guárdalas.</p>
+    <label>Archivo de partida, si tienes uno <input id="f-archivo" type="file" accept=".json,application/json"></label>
+    <label>Clave para familia y amigos <input id="f-c1" autocomplete="off" spellcheck="false" minlength="16" required></label>
+    <label>Clave tuya, que también abre lo reservado <input id="f-c2" autocomplete="off" spellcheck="false" minlength="16" required></label>
+    <p class="acciones"><button type="button" data-proponer>Proponer otras claves</button> <button type="submit">Crear la caja</button></p>
+    <p role="status" class="cuenta"></p>
+  </form>
+
+  <section data-abierta hidden>
+    <div class="acciones barra" data-dueno hidden>
+      <button type="button" data-nuevo>Añadir momento</button>
+      <button type="button" data-guardar>Guardar cambios</button>
+      <button type="button" data-enlace>Copiar enlace para la familia</button>
+      <button type="button" data-claves>Cambiar claves</button>
+    </div>
+    <p class="aviso" data-pasos hidden></p>
+    <form class="escribir" data-momento hidden>
+      <h2>Momento</h2>
+      <label>Qué pasó <input id="m-titulo" required autocomplete="off"></label>
+      <label>Fecha <input id="m-fecha" type="date" required></label>
+      <label>Si no recuerdas el día exacto, dilo con palabras <input id="m-aprox" placeholder="mediados de diciembre" autocomplete="off"></label>
+      <label>Detalles <textarea id="m-texto" rows="5"></textarea></label>
+      <fieldset><legend>Tipo</legend>{{ range slice "Primeras veces" "Carácter" "Juego" "Cuerpo" }}<label><input type="radio" name="tipo" value="{{ . }}"{{ if eq . "Primeras veces" }} checked{{ end }}> {{ . }}</label>{{ end }}</fieldset>
+      <label>Foto <input id="m-foto" type="file" accept="image/*"></label>
+      <label class="suelta"><input type="checkbox" id="m-reservado"> Reservado: solo lo veo yo</label>
+      <p class="acciones"><button type="submit">Poner en la línea</button> <button type="button" data-cancelar>Cancelar</button> <button type="button" data-borrar hidden>Borrar</button></p>
+    </form>
+    <h2 class="quien"></h2>
+    <div class="filtros" role="group" aria-label="Filtrar por tipo"></div>
+    <p class="cuenta" role="status"></p>
+    <div class="marco"></div>
+    <p><button type="button" data-cerrar>Cerrar y olvidar la clave</button></p>
+  </section>
+</div>
+{{ end }}

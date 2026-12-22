@@ -1,0 +1,11 @@
+<ol class="lista">
+{{- range . }}{{ $e := . }}
+  <li><article>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Day }} {{ index (slice "" "ene" "feb" "mar" "abr" "may" "jun" "jul" "ago" "sep" "oct" "nov" "dic") (int .Date.Month) }}</time>
+    <div><h3><a href="{{ .RelPermalink }}">{{ partial "titulo.html" . }}</a>{{ if .Draft }} <span class="borrador">Borrador</span>{{ end }}</h3>
+    <p>{{ with .Params.resumen }}{{ . }}{{ else }}{{ .Plain | truncate 170 }}{{ end }}</p>
+    {{ partial "temas-de.html" . }}{{ with partial "adiciones.html" . }}{{ $u := index (sort . "f" "desc") 0 }}<span class="ampliada">Ampliada el {{ partial "fecha.html" $u.f }}</span>{{ end }}</div>
+    {{- if site.Params.funciones.pinturas }}{{ with partial "pintura.html" . }}{{ $m := .foto.Fill "400x300 webp q80" }}<a class="mini" href="{{ $e.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $m.RelPermalink }}" width="400" height="300" alt="" loading="lazy"></a>{{ end }}{{ end }}
+  </article></li>
+{{- end }}
+</ol>

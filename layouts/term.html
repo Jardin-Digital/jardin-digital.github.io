@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{- $es := eq .Data.Plural "temas" }}{{ $ps := .Pages.ByDate.Reverse }}{{ if $es }}{{ $ps = partial "entradas-de.html" . }}{{ end }}{{ $t := . }}
+{{- if and $es site.Params.funciones.pinturas }}{{ with .Params.imagen }}{{ $n := . }}{{ with partial "busca-foto.html" (dict "pagina" $t "nombre" .) }}<img class="banda" src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="">{{ end }}{{ end }}{{ end }}
+<div class="hoja">
+{{- with .Params.padre }}{{ with site.GetPage (printf "/temas/%s" .) }}<p class="miga">Parte de <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}{{ end }}
+<h1>{{ .Title }}</h1>
+{{- if $es }}{{ $h := slice }}{{ range where (site.GetPage "/temas").Pages "Params.padre" (path.Base .Path) }}{{ if .Pages }}{{ $h = $h | append . }}{{ end }}{{ end }}
+{{- with $h }}<p class="subtemas grandes">{{ range . }}<a href="{{ .RelPermalink }}">{{ .Title }}</a> {{ end }}</p>{{ end }}{{ end }}
+{{ .Content }}
+{{- range $ps.GroupByDate "2006" }}
+<section class="anio"><h2>{{ .Key }}</h2>{{ partial "lista.html" .Pages }}</section>
+{{- else }}<p>Todavía no hay entradas publicadas en este tema.</p>{{- end }}
+</div>
+{{ end }}

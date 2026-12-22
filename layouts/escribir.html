@@ -1,0 +1,61 @@
+{{ define "main" }}
+<div class="hoja" data-escribir data-repo="{{ site.Params.repositorio }}" data-rama="{{ site.Params.rama }}">
+  <h1>{{ .Title }}</h1>
+  <p class="resumen">Esto arma el archivo y lo abre en GitHub. Allá solo confirmas con «Commit changes». Solo funciona con tu cuenta.</p>
+  <fieldset class="modos"><legend>Qué quieres hacer</legend>
+    <label><input type="radio" name="modo" value="nueva" checked>Una entrada nueva</label>
+    <label><input type="radio" name="modo" value="ampliar">Ampliar una que ya existe</label>
+    <label><input type="radio" name="modo" value="tema">Un tema o subtema</label></fieldset>
+  {{- $es := (where site.RegularPages "Section" "entradas").ByDate.Reverse }}{{ $temas := (site.GetPage "/temas").Pages.ByTitle }}
+
+  <form class="escribir" data-modo="nueva">
+    <label>Título <input id="e-titulo" name="titulo" required autocomplete="off"></label>
+    <label>Fecha <input id="e-fecha" name="fecha" type="date" required></label>
+    <fieldset><legend>Temas</legend>
+    {{- range $temas }}{{ if not .Params.padre }}<label><input type="checkbox" name="temas" value="{{ path.Base .Path }}"> {{ .Title }}</label>
+    {{- range where $temas "Params.padre" (path.Base .Path) }}<label class="hija"><input type="checkbox" name="temas" value="{{ path.Base .Path }}"> {{ .Title }}</label>{{ end }}{{ end }}{{ end }}</fieldset>
+    <label>Etiquetas, separadas por comas <input id="e-tags" name="tags" autocomplete="off"></label>
+    <label>Una frase que la resuma <input id="e-resumen" name="resumen" autocomplete="off"></label>
+    <label>Su imagen, con el nombre del archivo <input id="e-imagen" name="imagen" autocomplete="off" placeholder="gallo.webp"></label>
+    <label>Continúa otra entrada <select id="e-continua" name="continua"><option value="">No</option>{{ range $es }}<option value="{{ .File.ContentBaseName }}">{{ partial "titulo.html" . }}</option>{{ end }}</select></label>
+    <label>Texto <textarea id="e-texto" name="texto" rows="12"></textarea></label>
+    <label>Clave, solo si quieres que la lea únicamente tu familia <input id="e-clave" name="clave" minlength="16" autocomplete="off" spellcheck="false"></label>
+    <p>Con clave, el texto sale cifrado de este navegador. El título, la fecha, los temas, las etiquetas, la frase y la imagen siguen a la vista. Usa la misma clave de la familia, de 16 letras o más. Si se pierde, el texto no se recupera: guarda una copia.</p>
+    <label class="suelta"><input type="checkbox" name="borrador"> Dejarla como borrador</label>
+    <p class="aviso" role="note">Un borrador no sale en el sitio, pero cualquiera puede leerlo en GitHub porque el repositorio es público. Lo que nadie deba leer, déjalo en Obsidian.</p>
+    <p class="acciones"><button type="submit">Abrir en GitHub</button> <button type="button" data-copiar>Copiar el archivo</button></p>
+    <p role="status" class="cuenta"></p>
+  </form>
+
+  <form class="escribir" data-modo="ampliar" hidden>
+    <label>Entrada <select id="a-cual" name="cual" required>{{ range $es }}<option value="{{ .File.Path }}">{{ partial "titulo.html" . }}, {{ .Date.Format "2006" }}</option>{{ end }}</select></label>
+    <label>Fecha <input id="a-dia" name="dia" type="date" required></label>
+    <label>Lo que añades <textarea id="a-mas" name="mas" rows="8" required></textarea></label>
+    <p>Lo escrito antes no se toca. Lo nuevo queda al final, con su fecha.</p>
+    <p class="acciones"><button type="submit">Copiar y abrir la entrada en GitHub</button></p>
+    <p role="status" class="cuenta"></p>
+  </form>
+
+  <form class="escribir" data-modo="tema" hidden>
+    <label>Nombre <input id="t-nombre" name="nombre" required autocomplete="off" placeholder="De los viajes"></label>
+    <label>Va dentro de <select id="t-padre" name="padre"><option value="">Ninguno, es un tema principal</option>{{ range $temas }}{{ if not .Params.padre }}<option value="{{ path.Base .Path }}">{{ .Title }}</option>{{ end }}{{ end }}</select></label>
+    <p class="acciones"><button type="submit">Abrir en GitHub</button></p>
+  </form>
+
+  <h2>Imágenes</h2>
+  <p>{{ with site.GetPage "/pintar" }}<a href="{{ .RelPermalink }}">Pintar una foto</a> la convierte en una pintura con este mismo estilo. {{ end }}Después súbela a <a href="https://github.com/{{ site.Params.repositorio }}/upload/{{ site.Params.rama }}/assets/pinturas" rel="nofollow">pinturas</a>. Las fotos y los videos sin pintar van en <a href="https://github.com/{{ site.Params.repositorio }}/upload/{{ site.Params.rama }}/assets/fotos" rel="nofollow">fotos</a>.</p>
+
+  <h2>Cómo se pone cada cosa</h2>
+  <table class="chuleta"><tbody>
+    <tr><th>Foto</th><td><code>![qué se ve](foto.jpg "pie de foto")</code></td></tr>
+    <tr><th>Video propio</th><td><code>![qué se ve](video.mp4)</code></td></tr>
+    <tr><th>YouTube</th><td><code>![título](https://youtu.be/…)</code></td></tr>
+    <tr><th>Audio</th><td><code>![título](voz.mp3)</code></td></tr>
+    <tr><th>Foto desde Obsidian</th><td><code>![[foto.jpg]]</code></td></tr>
+    <tr><th>Enlace a otra entrada</th><td><code>[[Lista de Canon]]</code></td></tr>
+    <tr><th>Añadido con fecha</th><td><code>&gt; [!adicion] 22 de diciembre de 2026<br>&gt; Lo que pienso ahora.</code></td></tr>
+    <tr><th>Nota al margen</th><td><code>&gt; [!margen]<br>&gt; La nota.</code></td></tr>
+    <tr><th>Nota al pie</th><td><code>Texto[^1]</code> y abajo <code>[^1]: La nota.</code></td></tr>
+  </tbody></table>
+</div>
+{{ end }}

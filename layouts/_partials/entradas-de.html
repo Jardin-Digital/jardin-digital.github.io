@@ -1,0 +1,4 @@
+{{- /* Entradas de un tema, sumando las de sus subtemas */ -}}
+{{- $ps := where .Pages "Section" "entradas" -}}{{- $k := path.Base .Path -}}
+{{- range where (site.GetPage "/temas").Pages "Params.padre" $k }}{{ $ps = $ps | union (where .Pages "Section" "entradas") }}{{ end -}}
+{{- return $ps.ByDate.Reverse -}}

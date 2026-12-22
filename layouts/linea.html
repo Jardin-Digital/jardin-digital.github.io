@@ -1,0 +1,41 @@
+{{ define "main" }}
+{{- $m := slice }}
+{{- if .Params.momentos }}
+  {{- range .Params.momentos }}{{ $m = $m | append (dict "f" (time.AsTime .fecha) "aprox" .aprox "t" .titulo "x" .texto "foto" .foto "temas" (or .temas slice) "u" "" "r" .ruptura "largo" (strings.CountWords (or .texto ""))) }}{{ end }}
+{{- else }}
+  {{- range where site.RegularPages "Section" "entradas" }}
+    {{- $te := slice }}{{ range .GetTerms "temas" }}{{ $te = $te | append (or .Params.padre (path.Base .Path)) }}{{ end }}
+    {{- $te = uniq $te }}{{ $m = $m | append (dict "f" .Date "t" (partial "titulo.html" .) "x" (or .Params.resumen (.Plain | truncate 170)) "temas" $te "u" .RelPermalink "largo" .WordCount "b" .Draft "r" .Params.ruptura "pin" (partial "pintura.html" .)) }}
+    {{- $e := . }}{{ range partial "adiciones.html" . }}{{ $m = $m | append (dict "f" .f "t" (partial "titulo.html" $e) "x" .x "temas" $te "u" $e.RelPermalink "largo" (mul 4 (strings.CountWords .x)) "b" $e.Draft "am" true) }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- $m = sort $m "f" }}{{ $usados := slice }}{{ range $m }}{{ range .temas }}{{ $usados = $usados | append . }}{{ end }}{{ end }}{{ $usados = uniq $usados }}
+<div class="hoja">
+  <h1>{{ .Title }}</h1>
+  {{- with .Params.resumen }}<p class="resumen">{{ . }}</p>{{ end }}
+  {{ .Content }}
+  <div class="linea" data-linea>
+    <div class="filtros" role="group" aria-label="Filtrar por tema">
+      <button type="button" aria-pressed="true" data-tema="">Todo</button>
+      {{- range $usados }}{{ $k := . }}<button type="button" aria-pressed="false" data-tema="{{ $k }}">{{ with site.GetPage (printf "/temas/%s" $k) }}{{ .Title }}{{ else }}{{ $k | humanize }}{{ end }}</button>{{ end }}
+      <button type="button" class="orden" data-orden>Empezar por lo primero</button>
+    </div>
+    {{- if not .Params.momentos }}
+    <details class="llave" data-llave data-caja="familia/caja.json" hidden><summary>Abrir los momentos de la familia</summary>
+      <form><label for="l-clave">Clave</label> <input id="l-clave" type="password" autocomplete="current-password" required> <button type="submit">Abrir</button>
+      <label class="suelta"><input type="checkbox" id="l-recordar"> Recordarla en este aparato</label><p role="status" class="cuenta"></p></form>
+    </details>{{ end }}
+    <p class="cuenta" role="status" data-total></p>
+    <div class="marco"><ol class="tramo">
+    {{- range $m }}
+      <li{{ if .r }} data-ruptura{{ end }} data-temas="{{ delimit .temas " " }}" data-fecha="{{ .f.Format "2006-01-02" }}" style="--largo:{{ math.Min 100 (math.Max 14 (math.Div (float .largo) 9)) | int }}">
+        <details name="marca">
+          <summary><time datetime="{{ .f.Format "2006-01-02" }}">{{ or .aprox (partial "fecha.html" .f) }}</time> <strong>{{ .t }}</strong>{{ if .am }} <span class="ampliada">Ampliación</span>{{ end }}{{ if .b }} <span class="borrador">Borrador</span>{{ end }}</summary>
+          <div class="dentro">{{ with .pin }}{{ $m := .foto.Fill "720x450 webp q80" }}<img src="{{ $m.RelPermalink }}" width="720" height="450" alt="{{ .alt }}" loading="lazy">{{ end }}{{ with .foto }}{{ partial "medio.html" (dict "destino" . "alt" "" "pie" "" "pagina" $) }}{{ end }}<p>{{ .x | markdownify }}</p>{{ with .u }}<a class="seguir" href="{{ . }}">Leer la entrada</a>{{ end }}</div>
+        </details>
+      </li>
+    {{- end }}
+    </ol></div>
+  </div>
+</div>
+{{ end }}

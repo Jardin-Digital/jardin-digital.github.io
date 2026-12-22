@@ -1,0 +1,4 @@
+{{- /* Busca una imagen al lado de la entrada, luego en assets/fotos y luego en assets/pinturas */ -}}
+{{- $n := .nombre | urls.PathUnescape -}}{{- $r := false -}}{{- $b := path.Base $n -}}
+{{- with .pagina.Resources.Get $n }}{{ $r = . }}{{ else }}{{ with resources.Get (printf "fotos/%s" $b) }}{{ $r = . }}{{ else }}{{ with resources.Get (printf "pinturas/%s" $b) }}{{ $r = . }}{{ end }}{{ end }}{{ end -}}
+{{- return $r -}}

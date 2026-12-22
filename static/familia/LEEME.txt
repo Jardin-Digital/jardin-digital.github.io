@@ -1,0 +1,1 @@
+Aquí va caja.json, el archivo cifrado que descarga la página «Para la familia». Nunca subas aquí el archivo sin cifrar.

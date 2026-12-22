@@ -1,0 +1,1 @@
+{{- with .GetTerms "temas" }}<span class="temas">{{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ $t.RelPermalink }}">{{ $t.Title }}</a>{{ end }}</span>{{ end -}}

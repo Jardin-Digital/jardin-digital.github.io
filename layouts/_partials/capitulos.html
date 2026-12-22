@@ -1,0 +1,8 @@
+{{- $todos := (site.GetPage "/temas").Pages -}}
+<ul class="capitulos">
+{{- range $todos.ByTitle }}{{ if not .Params.padre }}{{ $n := len (partial "entradas-de.html" .) }}{{ if $n }}
+  <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <span>{{ $n }} {{ cond (eq $n 1) "entrada" "entradas" }}</span>
+  {{- $h := slice }}{{ range where $todos "Params.padre" (path.Base .Path) }}{{ if .Pages }}{{ $h = $h | append . }}{{ end }}{{ end }}
+  {{- with $h }}<ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>{{ end }}</li>
+{{- end }}{{ end }}{{ end }}
+</ul>

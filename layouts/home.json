@@ -1,0 +1,6 @@
+{{- $r := slice -}}
+{{- range (where site.RegularPages "Section" "entradas").ByDate.Reverse -}}
+{{- $te := slice }}{{ range .GetTerms "temas" }}{{ $te = $te | append .Title }}{{ end -}}
+{{- $r = $r | append (dict "u" (strings.TrimPrefix site.Home.RelPermalink .RelPermalink) "t" (partial "titulo.html" .) "f" (.Date.Format "2006-01-02") "l" (partial "fecha.html" .Date) "r" (or .Params.resumen "") "k" $te "g" (or .Params.tags slice) "x" (.Plain | htmlUnescape)) -}}
+{{- end -}}
+{{- $r | jsonify -}}

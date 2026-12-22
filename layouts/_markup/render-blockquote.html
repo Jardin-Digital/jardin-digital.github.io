@@ -1,0 +1,10 @@
+{{- $t := .AlertType -}}
+{{- if eq $t "adicion" -}}
+<aside class="adicion"><p class="cuando">Añadido el {{ or (.AlertTitle | plainify | lower) "después" }}</p>{{ .Text }}</aside>
+{{- else if eq $t "margen" -}}
+<aside class="margen">{{ .Text }}</aside>
+{{- else if $t -}}
+<details class="plegable"{{ if ne .AlertSign "-" }} open{{ end }}><summary>{{ or .AlertTitle ($t | humanize) }}</summary>{{ .Text }}</details>
+{{- else -}}
+<blockquote>{{ .Text }}</blockquote>
+{{- end -}}
